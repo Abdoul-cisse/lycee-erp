@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block role_color %}#818cf8{% endblock %}
+{% block role_label %}Élève{% endblock %}
+{% block title %}Mon Espace — Élève{% endblock %}
+{% block page_title %}<i class="bi bi-mortarboard me-2"></i>Mon Espace Élève{% endblock %}
+
+{% block sidebar_links %}
+  <a href="{% url 'eleve_dashboard' %}" class="active"><i class="bi bi-speedometer2"></i> Mon espace</a>
+  <a href="#notes"><i class="bi bi-bar-chart-line"></i> Mes notes</a>
+  <a href="#emploi"><i class="bi bi-calendar3"></i> Emploi du temps</a>
+  <a href="#chat"><i class="bi bi-chat-dots"></i> Chat de classe</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-2">
+  <div class="col-md-12">
+    <div class="alert alert-secondary" style="background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.2);border-radius:12px;">
+      <i class="bi bi-building me-2"></i>Classe : <strong>{{ classe.nom|default:"Non affecté" }}</strong>
+      {% if classe %} — {{ classe.niveau }} — {{ classe.annee_scolaire }}{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-5" id="notes">
+    <div class="content-card">
+      <h6><i class="bi bi-bar-chart-line me-1"></i>Mes Notes</h6>
+      <table class="table table-sm table-hover">
+        <thead><tr><th>Matière</th><th>Type</th><th>Note</th><th>Trim.</th></tr></thead>
+        <tbody>
+          {% for n in notes %}
+          <tr>
+            <td>{{ n.matiere.nom }}</td>
+            <td><span class="badge bg-secondary" style="font-size:.65rem;">{{ n.get_type_evaluation_display }}</span></td>
+            <td>
+              {% if n.valeur >= 10 %}<strong class="text-success">{{ n.valeur }}/20</strong>
+              {% else %}<strong class="text-danger">{{ n.valeur }}/20</strong>{% endif %}
+            </td>
+            <td>T{{ n.trimestre }}</td>
+          </tr>
+          {% empty %}<tr><td colspan="4" class="text-center text-secondary">Aucune note disponible.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="content-card" id="emploi">
+      <h6><i class="bi bi-calendar3 me-1"></i>Emploi du Temps</h6>
+      {% if emploi_du_temps %}
+        {% regroup emploi_du_temps by jour as jours_group %}
+        {% for jour in jours_group %}
+          <div class="mb-2"><span class="badge bg-primary mb-1">{{ jour.grouper }}</span>
+            {% for creneau in jour.list %}
+              <div class="d-flex gap-2 align-items-center py-1" style="font-size:.83rem;">
+                <span class="text-secondary" style="min-width:90px;">{{ creneau.heure_debut }} – {{ creneau.heure_fin }}</span>
+                <strong>{{ creneau.matiere.nom }}</strong>
+                <small class="text-secondary">({{ creneau.professeur.user.get_full_name }})</small>
+              </div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-center text-secondary">Aucun emploi du temps disponible.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-md-7" id="chat">
+    <div class="content-card">
+      <h6><i class="bi bi-chat-dots me-1"></i>Chat de Classe — {{ classe.nom|default:"" }}</h6>
+      <div style="max-height:450px;overflow-y:auto;">
+        {% for msg in messages_chat %}
+          <div class="mb-3">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <div class="avatar" style="width:28px;height:28px;font-size:.7rem;background:#818cf8;">
+                {{ msg.expediteur.first_name|first }}{{ msg.expediteur.last_name|first }}
+              </div>
+              <strong style="font-size:.85rem;">{{ msg.expediteur.get_full_name }}</strong>
+              <small class="text-secondary ms-auto">{{ msg.date_envoi|date:"d/m H:i" }}</small>
+            </div>
+            <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:.6rem .8rem;font-size:.85rem;">
+              {{ msg.contenu }}
+              {% if msg.fichier_joint %}
+                <br><a href="{{ msg.fichier_joint.url }}" target="_blank" class="text-info" style="font-size:.8rem;"><i class="bi bi-paperclip"></i> Fichier joint</a>
+              {% endif %}
+            </div>
+          </div>
+        {% empty %}<p class="text-center text-secondary">Aucun message pour l'instant.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

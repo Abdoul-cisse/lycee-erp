@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block role_color %}#f97316{% endblock %}
+{% block role_label %}Parent{% endblock %}
+{% block title %}Espace Parent{% endblock %}
+{% block page_title %}<i class="bi bi-people me-2"></i>Espace Parent{% endblock %}
+
+{% block sidebar_links %}
+  <a href="{% url 'parent_dashboard' %}" class="active"><i class="bi bi-speedometer2"></i> Mon espace</a>
+  <a href="#notifications"><i class="bi bi-bell"></i> Notifications</a>
+  <a href="/admin/finance/paiement/add/"><i class="bi bi-credit-card"></i> Effectuer un paiement</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3" id="notifications">
+  <div class="col-md-12">
+    <div class="content-card">
+      <h6><i class="bi bi-bell me-1"></i>Mes Notifications ({{ notifications|length }})</h6>
+      {% for notif in notifications %}
+        <div class="d-flex gap-3 align-items-start py-3 border-bottom border-secondary {% if not notif.lue %}bg-opacity-10 bg-warning{% endif %}">
+          <div class="stat-icon" style="width:40px;height:40px;font-size:1rem;flex-shrink:0;
+            {% if notif.type_notification == 'ABSENCE' %}background:rgba(229,83,83,.15);color:#e55353;
+            {% elif notif.type_notification == 'SANCTION' %}background:rgba(249,115,22,.15);color:#f97316;
+            {% elif notif.type_notification == 'FINANCE' %}background:rgba(16,185,129,.15);color:#10b981;
+            {% else %}background:rgba(59,124,247,.15);color:#3b7cf7;{% endif %}">
+            {% if notif.type_notification == 'ABSENCE' %}<i class="bi bi-calendar-x"></i>
+            {% elif notif.type_notification == 'SANCTION' %}<i class="bi bi-exclamation-octagon"></i>
+            {% elif notif.type_notification == 'FINANCE' %}<i class="bi bi-cash-coin"></i>
+            {% else %}<i class="bi bi-info-circle"></i>{% endif %}
+          </div>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between">
+              <strong>{{ notif.titre }}</strong>
+              <small class="text-secondary">{{ notif.date_creation|date:"d/m/Y H:i" }}</small>
+            </div>
+            <div style="font-size:.85rem;color:#9aa5c4;margin-top:.2rem;">{{ notif.message }}</div>
+            <span class="badge mt-1" style="font-size:.65rem;
+              {% if notif.type_notification == 'ABSENCE' %}background:#e55353;
+              {% elif notif.type_notification == 'SANCTION' %}background:#f97316;
+              {% elif notif.type_notification == 'FINANCE' %}background:#10b981;
+              {% else %}background:#3b7cf7;{% endif %}">
+              {{ notif.get_type_notification_display }}
+            </span>
+            {% if not notif.lue %}<span class="badge bg-warning text-dark ms-1" style="font-size:.65rem;">Nouveau</span>{% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <div class="text-center py-5 text-secondary">
+          <i class="bi bi-bell-slash display-4 d-block mb-2"></i>
+          Aucune notification pour l'instant.
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

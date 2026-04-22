@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block role_color %}#f59e0b{% endblock %}
+{% block role_label %}Surveillant{% endblock %}
+{% block title %}Dashboard Surveillant{% endblock %}
+{% block page_title %}<i class="bi bi-shield-check me-2"></i>Tableau de Bord — Surveillant{% endblock %}
+
+{% block sidebar_links %}
+  <a href="{% url 'surveillant_dashboard' %}" class="active"><i class="bi bi-speedometer2"></i> Tableau de bord</a>
+  <a href="/admin/discipline/absence/add/"><i class="bi bi-calendar-x"></i> Enregistrer une absence</a>
+  <a href="/admin/discipline/retard/add/"><i class="bi bi-alarm"></i> Enregistrer un retard</a>
+  <a href="/admin/discipline/sanction/add/"><i class="bi bi-exclamation-octagon"></i> Prononcer une sanction</a>
+  <a href="/admin/discipline/absence/"><i class="bi bi-list-check"></i> Historique absences</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="content-card">
+      <h6><i class="bi bi-calendar-x me-1"></i>Absences d'aujourd'hui ({{ absences_jour|length }})</h6>
+      {% for a in absences_jour %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary">
+          <div>
+            <strong>{{ a.eleve.user.get_full_name }}</strong><br>
+            <small class="text-secondary">{{ a.matiere.nom|default:"Non spécifiée" }}</small>
+          </div>
+          {% if a.justifiee %}<span class="badge bg-success">Justifiée</span>{% else %}<span class="badge bg-danger">Non justifiée</span>{% endif %}
+        </div>
+      {% empty %}
+        <p class="text-center text-secondary mt-3">Aucune absence aujourd'hui ✓</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="content-card">
+      <h6><i class="bi bi-alarm me-1"></i>Retards d'aujourd'hui ({{ retards_jour|length }})</h6>
+      {% for r in retards_jour %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary">
+          <div>
+            <strong>{{ r.eleve.user.get_full_name }}</strong><br>
+            <small class="text-secondary">{{ r.matiere.nom|default:"—" }}</small>
+          </div>
+          <span class="badge bg-warning text-dark">{{ r.duree_minutes }} min</span>
+        </div>
+      {% empty %}
+        <p class="text-center text-secondary mt-3">Aucun retard aujourd'hui ✓</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="content-card">
+      <h6><i class="bi bi-exclamation-octagon me-1"></i>Dernières sanctions</h6>
+      {% for s in sanctions_recentes %}
+        <div class="py-2 border-bottom border-secondary">
+          <strong>{{ s.eleve.user.get_full_name }}</strong>
+          <span class="badge bg-danger ms-1" style="font-size:.65rem;">{{ s.get_type_sanction_display }}</span><br>
+          <small class="text-secondary">{{ s.motif|truncatechars:50 }}</small>
+        </div>
+      {% empty %}
+        <p class="text-center text-secondary mt-3">Aucune sanction récente.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

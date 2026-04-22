@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block role_color %}#3b7cf7{% endblock %}
+{% block role_label %}Censeur{% endblock %}
+{% block title %}Dashboard Censeur{% endblock %}
+{% block page_title %}<i class="bi bi-journal-bookmark me-2"></i>Tableau de Bord — Censeur{% endblock %}
+
+{% block sidebar_links %}
+  <a href="{% url 'censeur_dashboard' %}" class="active"><i class="bi bi-speedometer2"></i> Tableau de bord</a>
+  <a href="/admin/academy/classe/add/"><i class="bi bi-plus-circle"></i> Créer une classe</a>
+  <a href="/admin/academy/classe/"><i class="bi bi-building"></i> Gérer les classes</a>
+  <a href="/admin/academy/attributionprofesseur/"><i class="bi bi-person-video3"></i> Attributions profs</a>
+  <a href="/admin/academy/emploidutemps/"><i class="bi bi-calendar3"></i> Emplois du temps</a>
+  <a href="/admin/academy/bulletin/"><i class="bi bi-file-earmark-text"></i> Bulletins</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-5">
+    <div class="content-card">
+      <h6><i class="bi bi-building me-1"></i>Liste des Classes</h6>
+      <table class="table table-sm table-hover">
+        <thead><tr><th>Classe</th><th>Niveau</th><th>Année</th><th>Prof Principal</th></tr></thead>
+        <tbody>
+          {% for c in classes %}
+          <tr>
+            <td><strong>{{ c.nom }}</strong></td>
+            <td>{{ c.niveau }}</td>
+            <td>{{ c.annee_scolaire }}</td>
+            <td>{{ c.professeur_principal.user.get_full_name|default:"—" }}</td>
+          </tr>
+          {% empty %}<tr><td colspan="4" class="text-center text-secondary">Aucune classe créée.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="content-card">
+      <h6><i class="bi bi-person-video3 me-1"></i>Attributions Professeurs / Matières</h6>
+      <table class="table table-sm table-hover">
+        <thead><tr><th>Professeur</th><th>Matière</th><th>Classe</th></tr></thead>
+        <tbody>
+          {% for a in attributions %}
+          <tr>
+            <td>{{ a.professeur.user.get_full_name }}</td>
+            <td>{{ a.matiere.nom }}</td>
+            <td><span class="badge bg-primary">{{ a.classe.nom }}</span></td>
+          </tr>
+          {% empty %}<tr><td colspan="3" class="text-center text-secondary">Aucune attribution.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="content-card">
+      <h6><i class="bi bi-calendar3 me-1"></i>Emploi du temps</h6>
+      <table class="table table-sm table-hover">
+        <thead><tr><th>Classe</th><th>Matière</th><th>Jour</th><th>Horaire</th></tr></thead>
+        <tbody>
+          {% for e in emplois %}
+          <tr>
+            <td><strong>{{ e.classe.nom }}</strong></td>
+            <td>{{ e.matiere.nom }}</td>
+            <td>{{ e.get_jour_display }}</td>
+            <td>{{ e.heure_debut }} – {{ e.heure_fin }}</td>
+          </tr>
+          {% empty %}<tr><td colspan="4" class="text-center text-secondary">Aucun créneau saisi.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

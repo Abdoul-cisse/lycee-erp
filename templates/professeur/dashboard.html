@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block role_color %}#10b981{% endblock %}
+{% block role_label %}Professeur{% endblock %}
+{% block title %}Dashboard Professeur{% endblock %}
+{% block page_title %}<i class="bi bi-person-video3 me-2"></i>Tableau de Bord — Professeur{% endblock %}
+
+{% block sidebar_links %}
+  <a href="{% url 'professeur_dashboard' %}" class="active"><i class="bi bi-speedometer2"></i> Tableau de bord</a>
+  <a href="/admin/academy/note/add/"><i class="bi bi-pencil-square"></i> Saisir une note</a>
+  <a href="/admin/discipline/absence/add/"><i class="bi bi-calendar-x"></i> Faire l'appel</a>
+  <a href="/admin/academy/emploidutemps/"><i class="bi bi-calendar3"></i> Mon emploi du temps</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-5">
+    <div class="content-card">
+      <h6><i class="bi bi-building me-1"></i>Mes classes & matières</h6>
+      {% for a in attributions %}
+        <div class="d-flex align-items-center gap-2 py-2 border-bottom border-secondary">
+          <div class="stat-icon" style="width:36px;height:36px;font-size:.9rem;"><i class="bi bi-book"></i></div>
+          <div>
+            <strong>{{ a.classe.nom }}</strong>
+            <div style="font-size:.78rem;color:#7d8bad;">{{ a.matiere.nom }} — Coeff. {{ a.matiere.coefficient }}</div>
+          </div>
+        </div>
+      {% empty %}<p class="text-center text-secondary mt-3">Aucune classe attribuée.</p>{% endfor %}
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="content-card">
+      <h6><i class="bi bi-chat-dots me-1"></i>Chat de classe</h6>
+      <div style="max-height:380px;overflow-y:auto;">
+        {% for msg in messages_chat %}
+          <div class="mb-3">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <div class="avatar" style="width:28px;height:28px;font-size:.7rem;background:var(--role-color)">
+                {{ msg.expediteur.first_name|first }}{{ msg.expediteur.last_name|first }}
+              </div>
+              <strong style="font-size:.85rem;">{{ msg.expediteur.get_full_name }}</strong>
+              <span class="badge bg-primary" style="font-size:.65rem;">{{ msg.classe.nom }}</span>
+              <small class="text-secondary ms-auto">{{ msg.date_envoi|date:"d/m H:i" }}</small>
+            </div>
+            <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:.6rem .8rem;font-size:.85rem;">
+              {{ msg.contenu }}
+            </div>
+          </div>
+        {% empty %}<p class="text-center text-secondary">Aucun message pour l'instant.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
